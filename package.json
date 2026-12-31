@@ -1,0 +1,30 @@
+{
+  "name": "nathelper-ts",
+  "version": "2.0.0",
+  "private": true,
+  "description": "NAThelper — NAT 穿透映射助手（TypeScript + 本机 Node / WebView2 薄壳）",
+  "main": "dist/main/main.js",
+  "author": "NAThelper",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build --config vite.config.mts",
+    "build:shell": "dotnet publish shell/NAThelperShell.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=false -p:DebugType=none -o shell/publish",
+    "build": "npm run clean && npm run build:main && npm run build:renderer",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "start": "npm run package && .\\release\\NAThelper\\NAThelper.exe",
+    "test": "vitest run --config vitest.config.mts",
+    "test:watch": "vitest --config vitest.config.mts",
+    "test:e2e": "npm run build && playwright test",
+    "package": "npm run build && npm run build:shell && node scripts/stage-release.mjs",
+    "build:v2": "node scripts/build-v2.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

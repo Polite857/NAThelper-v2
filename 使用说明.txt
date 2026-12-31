@@ -1,0 +1,45 @@
+NAThelper v2.0.0 使用说明（简体中文）
+=====================================
+
+一、运行（绿色单文件，无需安装）
+1. 选择适合的一个 EXE 双击运行，不需要解压、安装或管理员权限：
+   - NAThelper-x64.exe           ：64 位 Windows，内置 Node.js 24.24.0 + .NET 8
+   - NAThelper-x86.exe           ：32 位 Windows / 64 位 WOW64，内置 Node.js 24.24.0 + .NET 8
+   - NAThelper-NoNode-x64.exe    ：64 位 Windows，需本机 Node.js >= 20.12
+   - NAThelper-NoNode-x86.exe    ：32 位 Windows / 64 位 WOW64，需本机 Node.js >= 20.12
+2. 全部变体均需系统已安装 Microsoft Edge WebView2 Runtime；最低 Windows 10 1809+。
+3. 启动后为独立桌面窗口（不是 Edge 浏览器标签页）。应用资源释放到用户临时目录，
+   退出时自动清理；不写系统目录、不装驱动。
+
+二、界面语言
+- 首次启动按系统语言自动选择简体中文或英语。
+- 顶栏右侧「简体中文 / English」按钮或托盘「界面语言」子菜单可即时切换，重启保持。
+- 自动化测试可用环境变量 NATHELPER_LANG=zh-CN|en 或命令行 --lang=zh-CN|en 覆盖。
+
+三、常用操作
+- 网络设置：确认 STUN 服务器（默认 106.55.38.133:60887）与 UPnP 开关；「探测窗口」查看公网出口与端口块。
+- 新建映射：UDP/TCP、本地端口（留空随机）、服务地址/端口、名称、通知脚本、BT 反吸血、PROXY protocol；
+  定向打洞勾选「使用 PortSniper 模块」（双重 NAT 建议同时开启 UPnP）。
+- 映射列表：启动 / 停止 / 删除 / 全部停止、连接表、黑名单、状态与流量。
+- 最小化到托盘会释放 WebView2 并继续后台转发；关闭窗口停止全部映射、删除 UPnP 规则并清理临时目录。
+
+四、数据与通知脚本
+- 设置：%APPDATA%\NAThelper\settings.json（可用 NATHELPER_USER_DATA 覆盖）。
+- 旧版 NAThelper-notify.ini 只读导入；通知脚本通过只读候选列表选择，唯一参数为真正的公网端口（>=1024）。
+- 留空按 <服务端口>.<扩展名> -> <本地端口>.<扩展名> 自动查找，支持 .py / .cmd / .bat / .exe。
+- 运行中的映射仅保存在内存，退出即停，重启后不自动恢复。
+
+五、已知限制
+- 仅 IPv4；UPnP 仅 WANIPConnection / WANPPPConnection。
+- 公网可达性还取决于 Windows 防火墙、路由器与运营商配置。
+- 无代码签名，SmartScreen 首次运行可能提示未知发布者；请核对 SHA-256。
+- 不支持 XP / Vista / 7；未在真实 32 位 Windows 物理机实测 x86 变体。
+
+六、校验值（SHA-256）
+NAThelper-x64.exe          102666264  dd78b6e4fa771925fde62e152cbfdd84c46f7cf30c58ca4265d72f2a9b22dd12
+NAThelper-x86.exe           97740629  49cbb140421194825427ddd4bb9a907cb07c7dfe00bd546ef020732a8e6813cb
+NAThelper-NoNode-x64.exe    66464139  d67f963e71bd825a4ea33100a7ca0c78116a83e9673a849c9a32d4fd29c424f5
+NAThelper-NoNode-x86.exe    60944729  18368ec9fb5d6f65d9f2c18d37ed98c32ac200c8a630d3e0756ba78fa264d661
+
+七、许可证
+GNU General Public License v3（GPL-3.0-only），详见 LICENSE。

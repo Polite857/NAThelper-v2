@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title data-i18n="ui.html.1">NAThelper · NAT 穿透映射助手</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M7 20.5V11.2c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v9.3M9.5 20.5h13M11 11.5h.01M15 11.5h.01M19 11.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24.5a6 6 0 0 1 10 0" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="24.5" r="2" fill="#5eead4"/></svg>
+          </div>
+          <div class="brand-text"><span class="brand-name">NAThelper</span><span class="brand-sub" data-i18n="ui.html.2">NAT 穿透映射助手</span></div>
+          <span class="version-pill">v<span id="app-version">2.0.0</span></span>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="界面语言 / Language" data-i18n-aria-label="ui.html.3"><button id="lang-zh" type="button" class="lang-btn active" data-lang="zh-CN" data-i18n="ui.html.4">简体中文</button><button id="lang-en" type="button" class="lang-btn" data-lang="en">English</button></div>
+          <div class="top-stat"><span class="pulse-dot" id="top-live-dot"></span><span id="top-status" data-i18n="ui.html.5">准备就绪</span></div>
+          <div class="top-stat top-stat-muted"><span id="top-count" data-i18n="ui.html.6">0 个映射 · 0 个运行</span></div>
+        </div>
+      </header>
+
+      <main class="scroll-area">
+        <section class="hero" aria-label="运行概览" data-i18n-aria-label="ui.html.7">
+          <div class="hero-glow hero-glow-a"></div><div class="hero-glow hero-glow-b"></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span>NAT TRAVERSAL · IPv4</div>
+            <h1 data-i18n="ui.html.8">让内网服务，稳稳抵达公网。</h1>
+            <p data-i18n="ui.html.9">UPnP 与 STUN 协同打洞，TCP / UDP 双向中继，实时连接管理与源地址透传。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="hero-stat-label" data-i18n="ui.html.10">运行中映射</span><strong id="stat-running">0</strong><span class="hero-stat-hint" id="stat-total" data-i18n="ui.html.11">共 0 个</span></div>
+            <div class="hero-stat"><span class="hero-stat-label" data-i18n="ui.html.12">累积转发</span><strong id="stat-traffic">0 B</strong><span class="hero-stat-hint" data-i18n="ui.html.13">双向实时统计</span></div>
+            <div class="hero-stat"><span class="hero-stat-label" data-i18n="ui.html.14">公网端点</span><strong id="stat-public">0</strong><span class="hero-stat-hint" data-i18n="ui.html.15">已就绪</span></div>
+          </div>
+        </section>
+
+        <div class="workspace-grid">
+          <aside class="left-column">
+            <section class="card network-card" aria-labelledby="network-title">
+              <div class="card-heading"><div><span class="step-tag">01</span><h2 id="network-title" data-i18n="ui.html.16">网络与探测</h2></div><span class="soft-label" data-i18n="ui.html.17">全局设置</span></div>
+              <div class="field-group">
+                <label for="stun-input" data-i18n="ui.html.18">STUN 服务器</label>
+                <div class="input-with-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12h16.4M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5S14.4 18.2 12 20.5C9.6 18.2 8.4 15.4 8.4 12S9.6 5.8 12 3.5Z" stroke="currentColor" stroke-width="1.6"/></svg><input id="stun-input" type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="IP:端口" data-i18n-placeholder="ui.html.19" aria-describedby="stun-help" /></div>
+                <span id="stun-help" class="help-text" data-i18n="ui.html.20">格式 IP:端口 · 保活间隔 30 秒 · 仅 IPv4 / 支持主机名</span>
+              </div>
+              <div class="switch-row">
+                <div><div class="switch-title" data-i18n="ui.html.21">启用 UPnP 自动端口映射</div><div class="switch-sub" data-i18n="ui.html.22">优先向路由器申请端口，租期 3600 秒，每 25 分钟续约</div></div>
+                <label class="switch"><input id="upnp-toggle" type="checkbox" checked /><span class="switch-track"></span></label>
+              </div>
+              <div class="portcheck-box">
+                <div class="portcheck-title"><span data-i18n="ui.html.23">外部端口检查</span><span class="tiny-badge" data-i18n="ui.html.24">只读探测</span></div>
+                <div class="portcheck-row">
+                  <input id="portcheck-port" class="portcheck-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="本地端口" data-i18n-placeholder="ui.html.25" aria-label="待检查的本地端口" data-i18n-aria-label="ui.html.26" />
+                  <select id="portcheck-proto" aria-label="外部端口检查协议" data-i18n-aria-label="ui.html.27"><option value="udp">UDP</option><option value="tcp">TCP</option></select>
+                  <button id="portcheck-btn" class="btn btn-small btn-ghost" type="button" data-i18n="ui.html.28">检查</button>
+                </div>
+                <div class="portcheck-result" id="portcheck-result" aria-live="polite">—</div>
+              </div>
+              <div class="portcheck-box sniper-probe-box">
+                <div class="portcheck-title"><span data-i18n="ui.html.29">PortSniper 探测窗口</span><span class="tiny-badge" data-i18n="ui.html.24">只读探测</span></div>
+                <div class="portcheck-row sniper-probe-row">
+                  <select id="sniper-probe-proto" aria-label="PortSniper 探测协议" data-i18n-aria-label="ui.html.30"><option value="udp">UDP</option><option value="tcp">TCP</option></select>
+                  <button id="sniper-probe-btn" class="btn btn-small btn-ghost" type="button" data-i18n="ui.html.31">探测窗口</button>
+                </div>
+                <div id="sniper-probe-result" class="portcheck-result" aria-live="polite">—</div>
+              </div>
+            </section>
+
+            <section class="card form-card" aria-labelledby="form-title">
+              <div class="card-heading"><div><span class="step-tag">02</span><h2 id="form-title" data-i18n="ui.html.32">新建映射</h2></div><span class="soft-label" data-i18n="ui.html.33">添加后自动启动</span></div>
+              <form id="mapping-form" novalidate>
+                <div class="form-row form-row-2">
+                  <div class="field-group"><label data-i18n="ui.html.34">协议</label><div class="protocol-toggle" role="group" aria-label="映射协议" data-i18n-aria-label="ui.html.35"><button type="button" data-proto="udp" class="proto-btn active">UDP</button><button type="button" data-proto="tcp" class="proto-btn">TCP</button></div></div>
+                  <div class="field-group"><label for="local-port" data-i18n="ui.html.25">本地端口</label><input id="local-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="留空 = 随机" data-i18n-placeholder="ui.html.36" /></div>
+                </div>
+                <div class="form-row form-row-2">
+                  <div class="field-group"><label for="backend-host" data-i18n="ui.html.37">服务地址</label><input id="backend-host" type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="127.0.0.1" aria-describedby="backend-host-help" /><datalist id="backend-history"></datalist><span id="backend-host-help" class="help-text" data-i18n="ui.html.38">Ctrl / Cmd + A 全选，可直接粘贴替换</span></div>
+                  <div class="field-group"><label for="backend-port" data-i18n="ui.html.39">服务端口 <span class="req" data-i18n="ui.html.40">必填</span></label><input id="backend-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="例如 60008" data-i18n-placeholder="ui.html.41" /></div>
+                </div>
+                <div class="field-group"><label for="mapping-name" data-i18n="ui.html.42">映射名称 <span class="optional" data-i18n="ui.html.43">可选 · 会自动记住</span></label><input id="mapping-name" type="text" maxlength="48" autocomplete="off" placeholder="例如 我的 Web 服务" data-i18n-placeholder="ui.html.44" list="name-history" /><datalist id="name-history"></datalist><div id="name-chips" class="history-chips" aria-label="最近使用的映射名称" data-i18n-aria-label="ui.html.45"></div></div>
+                <div class="field-group"><label data-i18n="ui.html.46">通知脚本 <span class="optional" data-i18n="ui.html.47">只选择脚本，不编辑源码</span></label>
+                  <div class="notify-pick-row">
+                    <div class="notify-pick-summary"><strong id="notify-pick-name" data-i18n="ui.html.48">自动按端口查找</strong><span id="notify-pick-desc" class="help-text"></span><code id="notify-pick-path" class="notify-pick-path"></code></div>
+                    <button id="notify-choose-btn" class="btn btn-small btn-outline" type="button" data-i18n="ui.html.49">选择通知脚本</button>
+                  </div>
+                  <span class="help-text" data-i18n="ui.html.50">这里显示新建映射默认通知脚本；选择列表会显示脚本名称、说明、路径。外部端口变化时自动执行，切换后立即生效并重跑当前通知。</span>
+                </div>
+                <div class="option-grid">
+                  <label class="check-card" id="bt-option"><input id="bt-guard" type="checkbox" /><span class="check-ui"></span><span><strong data-i18n="ui.html.51">启用 BT 反吸血</strong><small data-i18n="ui.html.52">同 IP 多条并发连接即封禁（仅 TCP）</small></span></label>
+                  <label class="check-card" id="proxy-option"><input id="proxy-protocol" type="checkbox" /><span class="check-ui"></span><span><strong data-i18n="ui.html.53">传递源地址</strong><small data-i18n="ui.html.54">PROXY protocol，仅 TCP</small></span></label>
+                </div>
+                <label class="check-inline" id="proxy-v1-option"><input id="proxy-v1" type="checkbox" /><span class="check-ui"></span><span data-i18n="ui.html.55">使用 v1 文本格式</span><small data-i18n="ui.html.56">不勾选 = v2 二进制</small></label>
+                <label class="check-inline sniper-option" id="sniper-option"><input id="use-portsniper" type="checkbox" /><span class="check-ui"></span><span data-i18n="ui.html.57">使用 PortSniper 模块</span><small data-i18n="ui.html.58">STUN 定向打洞到指定外部端口，再自动创建映射</small></label>
+                <div id="sniper-fields" class="sniper-fields" hidden>
+                  <div class="form-row form-row-2">
+                    <div class="field-group"><label for="sniper-external-port" data-i18n="ui.html.59">外部端口 <span class="req" data-i18n="ui.html.40">必填</span></label><input id="sniper-external-port" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="公网希望开放的端口" data-i18n-placeholder="ui.html.60" /><span class="help-text" data-i18n="ui.html.61">外部端口：公网开放/期望开放的目标端口，PortSniper 用当前会话的分配窗口把它“狙击”出来。</span></div>
+                    <div class="field-group"><label data-i18n="ui.html.62">服务端口（沿用上方）</label><div id="sniper-service-note" class="sniper-service-note" data-i18n="ui.html.63">服务端口 = 本机服务实际监听的端口（上方填写）。</div><span class="help-text" data-i18n="ui.html.64">命中后自动用狙击到的本地端口监听，并转发到该服务端口。</span></div>
+                  </div>
+                  <span class="help-text" data-i18n="ui.html.65">PortSniper 模式通过 STUN 和本地 socket 生命周期持有映射；外部端口必须是当前会话端口窗口内的端口。若上方启用 UPnP，命中后还会为锁定的本地端口建立路由器映射（本地网关一层的 NAT，双重 NAT 必需）。</span>
+                </div>
+                <div id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+                <button id="add-mapping" class="btn btn-primary btn-add" type="submit"><svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i18n="ui.html.66">添加并启动</span></button>
+              </form>
+            </section>
+          </aside>
+
+          <section class="right-column">
+            <section class="card mappings-card" aria-labelledby="mappings-title">
+              <div class="card-heading mappings-heading"><div><span class="step-tag">03</span><h2 id="mappings-title" data-i18n="ui.html.67">映射列表</h2><span class="soft-label" id="mapping-count-label" data-i18n="ui.html.68">0 个</span></div>
+                <button id="connection-btn" class="btn btn-small btn-ghost" type="button" disabled><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M8 7h8M8 12h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="1.6"/></svg>连接表</button></div>
+              <div class="action-bar" role="toolbar" aria-label="映射操作" data-i18n-aria-label="ui.html.69">
+                <div class="action-group"><button id="start-btn" class="btn btn-small btn-soft" type="button" disabled data-i18n="ui.html.70">启动选中</button><button id="stop-btn" class="btn btn-small btn-soft" type="button" disabled data-i18n="ui.html.71">停止选中</button><button id="delete-btn" class="btn btn-small btn-danger-soft" type="button" disabled data-i18n="ui.html.72">删除选中</button><button id="stop-all-btn" class="btn btn-small btn-soft" type="button" data-i18n="ui.html.73">全部停止</button></div>
+                <div class="action-group"><button id="bt-toggle-btn" class="btn btn-small btn-outline" type="button" data-i18n="ui.html.74">BT反吸血：关</button><button id="mapping-notify-btn" class="btn btn-small btn-outline" type="button" disabled data-i18n="ui.html.49">选择通知脚本</button><button id="blacklist-btn" class="btn btn-small btn-outline" type="button"><span class="btn-dot"></span>黑名单 <span id="blacklist-count" class="inline-count">0</span></button></div>
+              </div>
+              <div class="table-wrap"><table class="mapping-table" aria-label="NAT 映射列表" data-i18n-aria-label="ui.html.75"><thead><tr><th class="col-select"><span class="sr-only" data-i18n="ui.html.76">选择</span></th><th data-i18n="ui.html.77">映射 / 协议</th><th data-i18n="ui.html.25">本地端口</th><th data-i18n="ui.html.78">服务目标</th><th data-i18n="ui.html.79">公网映射</th><th data-i18n="ui.html.80">状态</th><th data-i18n="ui.html.81">最近保活</th><th data-i18n="ui.html.82">流量 入 / 出</th></tr></thead><tbody id="mapping-rows"></tbody></table>
+                <div id="mapping-empty" class="empty-state"><div class="empty-art" aria-hidden="true"><svg viewBox="0 0 64 48" width="94" height="68" fill="none"><rect x="6" y="9" width="52" height="30" rx="8" stroke="#c3d2e2" stroke-width="2"/><path d="M18 24h28M32 16v16" stroke="#b2c4d8" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="35.5" r="2" fill="#c3d2e2"/><circle cx="46" cy="35.5" r="2" fill="#c3d2e2"/><path d="M17 6c5-5 25-5 30 0" stroke="#7dd3cf" stroke-width="2" stroke-linecap="round"/></svg></div><strong data-i18n="ui.html.83">还没有映射</strong><span data-i18n="ui.html.84">在左侧填写服务端口，点“添加并启动”，新的公网入口会出现在这里。</span></div>
+              </div>
+            </section>
+
+            <section class="log-card" aria-labelledby="logs-title">
+              <div class="log-head"><div class="log-title"><span class="terminal-mark">&gt;_</span><h2 id="logs-title" data-i18n="ui.html.85">运行日志</h2><span id="log-count" class="soft-label" data-i18n="ui.html.86">0 条</span></div><button id="clear-log-btn" class="btn btn-tiny btn-console" type="button" data-i18n="ui.html.87">清空日志</button></div>
+              <div id="logs" class="logs" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+            </section>
+          </section>
+        </div>
+        <footer class="footer-note"><span data-i18n="ui.html.88">NAThelper v2 · TypeScript 重写版</span><span data-i18n="ui.html.89">仅 IPv4 · 绿色运行 · 配置与名称历史自动保存</span></footer>
+      </main>
+    </div>
+
+    <dialog id="connections-dialog" class="modal">
+      <div class="modal-head"><div><div class="eyebrow eyebrow-dark">CONNECTIONS</div><h2 id="connections-title" data-i18n="ui.html.90">连接表</h2><p id="connections-subtitle" class="modal-sub" data-i18n="ui.html.91">请选择一个映射</p></div><button class="icon-btn" data-close="connections-dialog" type="button" aria-label="关闭连接表" data-i18n-aria-label="ui.html.92"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <div class="modal-table-wrap"><table class="modal-table"><thead><tr><th data-i18n="ui.html.93">对端地址</th><th data-i18n="ui.html.34">协议</th><th data-i18n="ui.html.94">建立时间</th><th data-i18n="ui.html.95">持续</th><th data-i18n="ui.html.96">最近活动</th><th data-i18n="ui.html.82">流量 入 / 出</th></tr></thead><tbody id="connections-rows"></tbody></table><div id="connections-empty" class="modal-empty" data-i18n="ui.html.97">当前没有活跃连接。</div></div>
+      <div class="modal-foot"><span id="connections-refresh" class="soft-label" data-i18n="ui.html.98">每秒自动刷新</span><button class="btn btn-small btn-soft" data-close="connections-dialog" type="button" data-i18n="ui.html.99">关闭</button></div>
+    </dialog>
+
+    <dialog id="blacklist-dialog" class="modal modal-wide">
+      <div class="modal-head"><div><div class="eyebrow eyebrow-dark">ACCESS CONTROL</div><h2 data-i18n="ui.html.100">IPv4 黑名单</h2><p class="modal-sub" data-i18n="ui.html.101">命中后：TCP 立即回 RST 断开，UDP 直接丢弃；规则刚建立时会先 RST 范围内已建立的连接。</p></div><button class="icon-btn" data-close="blacklist-dialog" type="button" aria-label="关闭黑名单" data-i18n-aria-label="ui.html.102"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <div class="blacklist-guide"><strong data-i18n="ui.html.103">写法</strong><code>113.75.1.10</code><code>113.75.*.*</code><code>113.75</code><code>113.75.1.0/24</code><code>113.75.1.10-113.75.1.200</code><span data-i18n="ui.html.104">只支持 IPv4；最多 256 条；规则仅存于本次运行。</span></div>
+      <form id="blacklist-form" class="blacklist-form" novalidate><input id="blacklist-input" type="text" maxlength="95" autocomplete="off" spellcheck="false" placeholder="输入要屏蔽的 IPv4 网段…" data-i18n-placeholder="ui.html.105" /><button id="blacklist-add-btn" class="btn btn-small btn-primary" type="submit" data-i18n="ui.html.106">添加规则</button><button id="blacklist-clear-btn" class="btn btn-small btn-danger-soft" type="button" data-i18n="ui.html.107">全部清空</button></form>
+      <div id="blacklist-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+      <div class="modal-table-wrap blacklist-table-wrap"><table class="modal-table blacklist-table"><thead><tr><th data-i18n="ui.html.108">规则</th><th data-i18n="ui.html.109">匹配范围</th><th data-i18n="ui.html.110">命中</th><th data-i18n="ui.html.111">备注</th><th class="col-action"></th></tr></thead><tbody id="blacklist-rows"></tbody></table><div id="blacklist-empty" class="modal-empty" data-i18n="ui.html.112">还没有规则。输入一个 IPv4 地址或网段开始屏蔽。</div></div>
+      <div class="modal-foot"><span class="soft-label" id="blacklist-summary" data-i18n="ui.html.113">0 条规则 · 累计命中 0 次</span><button class="btn btn-small btn-soft" data-close="blacklist-dialog" type="button" data-i18n="ui.html.114">完成</button></div>
+    </dialog>
+
+    <dialog id="notify-dialog" class="modal notify-dialog">
+      <div class="modal-head"><div><div class="eyebrow eyebrow-dark">NOTIFY SCRIPT</div><h2 id="notify-dialog-title" data-i18n="ui.html.49">选择通知脚本</h2><p id="notify-dialog-sub" class="modal-sub" data-i18n="ui.html.115">从列表选择一个脚本；只读展示名称/说明/路径，不在此编辑脚本源码。选中“使用所选脚本”后立即生效。</p></div><button class="icon-btn" data-close="notify-dialog" type="button" aria-label="关闭通知脚本选择" data-i18n-aria-label="ui.html.116"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <div class="notify-current" id="notify-dialog-current"></div>
+      <div class="notify-option-list" id="notify-option-list" role="radiogroup" aria-label="通知脚本列表" data-i18n-aria-label="ui.html.117"></div>
+      <div id="notify-dialog-feedback" class="form-feedback notify-feedback" role="alert" aria-live="polite"></div>
+      <div class="modal-foot"><span class="soft-label" id="notify-dialog-status"></span><div class="notify-dialog-actions"><button id="notify-dialog-reload" class="btn btn-small btn-soft" type="button" data-i18n="ui.html.118">刷新列表</button><button id="notify-dialog-test" class="btn btn-small btn-soft" type="button" data-i18n="ui.html.119">立即测试通知</button><button id="notify-dialog-apply" class="btn btn-small btn-primary" type="button" data-i18n="ui.html.120">使用所选脚本</button><button class="btn btn-small btn-soft" data-close="notify-dialog" type="button" data-i18n="ui.html.99">关闭</button></div></div>
+    </dialog>
+
+    <div id="toast-stack" class="toast-stack" aria-live="assertive"></div>
+    <div id="boot-error" class="boot-error" hidden></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
