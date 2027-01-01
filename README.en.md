@@ -1,18 +1,25 @@
-# NAThelper v2.0.0
+# NAThelper v2.0.1
 
 NAThelper is a Windows **NAT traversal mapping assistant (IPv4)** with STUN/UPnP hole punching, TCP+UDP same-port isolation, PortSniper targeted hole punching, IPv4 blacklist, BT leech guard, PROXY protocol, notification scripts and tray residency.
 
-> **What's new in v2.0.0**: portable single-file executables (double-click one EXE, no installer), instant Simplified Chinese / English UI switching, four x64/x86 and embedded/system Node.js variants, and GPLv3 licensing.
-> Downloads and checksums: [GitHub Release v2.0.0](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.0); also available on the [60008 download portal](https://sip.newageos.top:60008/soft.html).
+> **What's new in v2.0.1**: portable single-file executables (double-click one EXE, no installer), instant Simplified Chinese / English UI switching, four x64/x86 and embedded/system Node.js variants, and GPLv3 licensing.
+> Downloads and checksums: [GitHub Release v2.0.1](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.1).
+
+## Fixes in v2.0.1
+
+1. **STUN port fallback corrected**: omitting the port now uses the STUN protocol default **3478**; explicit ports are still honored. The default STUN server is now the domain name **sip.newageos.top:60887** instead of a fixed IP address.
+2. **Startup tutorial on every launch**: an eMule / BT configuration guide (bilingual, scrollable, with an explicit Close button) appears on every startup. Closing it only dismisses the current session; there is no "do not show again" setting.
+3. **A-record-only STUN hostname resolution**: DNS A queries only (`dns.resolve4`); IPv6 literals are rejected and AAAA results are never used, with clear errors when no A record exists or resolution fails.
+4. **immortalWrt / OpenWrt (miniupnpd) UPnP detection fixed**: IGD serviceType matching now tolerates namespace, version and casing variations, and multiple SSDP LOCATION candidates are inspected to select the real gateway, fixing the false "no WANIPConnection / WANPPPConnection service in gateway description" error.
 
 ## Four release artifacts (pick one)
 
 | Artifact | Bytes | SHA-256 | OS / runtime requirements |
 |---|---:|---|---|
-| `NAThelper-x64.exe` | 102,666,264 | `dd78b6e4fa771925fde62e152cbfdd84c46f7cf30c58ca4265d72f2a9b22dd12` | Windows 10 1809+ x64; Node.js 24.24.0 + .NET 8 embedded; system WebView2 Runtime required |
-| `NAThelper-x86.exe` | 97,740,629 | `49cbb140421194825427ddd4bb9a907cb07c7dfe00bd546ef020732a8e6813cb` | Windows 10 1809+ x86 or x64 (WOW64); Node.js 24.24.0 win-x86 + .NET 8 embedded; system WebView2 Runtime required |
-| `NAThelper-NoNode-x64.exe` | 66,464,139 | `d67f963e71bd825a4ea33100a7ca0c78116a83e9673a849c9a32d4fd29c424f5` | Windows 10 1809+ x64; local Node.js >= 20.12 + system WebView2 Runtime; .NET 8 embedded |
-| `NAThelper-NoNode-x86.exe` | 60,944,729 | `18368ec9fb5d6f65d9f2c18d37ed98c32ac200c8a630d3e0756ba78fa264d661` | Windows 10 1809+ x86 or x64 (WOW64); local Node.js >= 20.12 + system WebView2 Runtime; .NET 8 embedded |
+| `NAThelper-x64.exe` | 102,666,402 | `b7c7b577da58ec96e5dd6f2a16d3f9e97c28557611b72fe590999ffe36eca426` | Windows 10 1809+ x64; Node.js 24.24.0 + .NET 8 embedded; system WebView2 Runtime required |
+| `NAThelper-x86.exe` | 97,739,796 | `b67b1252d83b7dc42f7fe035d2900764c24755ac26f9343eb104a85a40c68a02` | Windows 10 1809+ x86 or x64 (WOW64); Node.js 24.24.0 win-x86 + .NET 8 embedded; system WebView2 Runtime required |
+| `NAThelper-NoNode-x64.exe` | 66,468,822 | `05ec13ab8e5b0317ba894d44cf38f3f9761acc401a192d98cb22b0a947e82055` | Windows 10 1809+ x64; local Node.js >= 20.12 + system WebView2 Runtime; .NET 8 embedded |
+| `NAThelper-NoNode-x86.exe` | 60,949,412 | `a46507e39fb75ed3844b2ca68d6673a2f4b231fa20203140b2fc3d899aecac54` | Windows 10 1809+ x86 or x64 (WOW64); local Node.js >= 20.12 + system WebView2 Runtime; .NET 8 embedded |
 
 **Which one to choose:**
 
@@ -20,7 +27,7 @@ NAThelper is a Windows **NAT traversal mapping assistant (IPv4)** with STUN/UPnP
 - If you already have Node.js >= 20.12 installed and prefer smaller executables, use `NAThelper-NoNode-x64.exe` / `NAThelper-NoNode-x86.exe`. Missing or outdated Node.js produces an explicit bilingual error message.
 - Every variant requires the system **Microsoft Edge WebView2 Runtime** (no bundled Chromium/Electron; runs as a standalone WinForms desktop window, not an Edge browser tab).
 - Minimum OS: Windows 10 1809+ (including Windows 11); XP/Vista/7 are not supported (WebView2 Runtime unavailable).
-- Runs as a normal user: no installer, no driver, no writes to system directories, no setup wizard. Application resources are extracted to `%TEMP%\NAThelper-v2.0.0-<pid>-<random>` and removed automatically on exit.
+- Runs as a normal user: no installer, no driver, no writes to system directories, no setup wizard. Application resources are extracted to `%TEMP%\NAThelper-v2.0.1-<pid>-<random>` and removed automatically on exit.
 
 ## Simplified Chinese / English switch
 
@@ -30,7 +37,7 @@ NAThelper is a Windows **NAT traversal mapping assistant (IPv4)** with STUN/UPnP
 
 ## Features
 
-- **STUN (RFC5389)**: default `106.55.38.133:60887`, UDP/TCP probe with a specified local port, external port check, XOR-MAPPED-ADDRESS.
+- **STUN (RFC5389)**: default `sip.newageos.top:60887`, UDP/TCP probe with a specified local port, external port check, XOR-MAPPED-ADDRESS.
 - **UPnP**: SSDP discovery -> SOAP AddPortMapping -> read-back verification -> DeletePortMapping, 3600s lease with 25-minute renewal; supports WANIPConnection and WANPPPConnection.
 - **TCP + UDP same-port isolation**: routing key is `protocol:port`, so TCP and UDP mappings can share the same numeric port without cross-traffic; no artificial cap on TCP connections.
 - **Forwarding & keepalive**: UDP source session forwarding with idle expiry; TCP per-connection bidirectional relay with half-close and HTTP keepalive (30s HEAD, backoff reconnect, RST to avoid TIME_WAIT).
@@ -53,13 +60,13 @@ NAThelper is a Windows **NAT traversal mapping assistant (IPv4)** with STUN/UPnP
 
 ## Quick start
 
-1. Download the appropriate EXE from [Release v2.0.0](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.0) or the [60008 download portal](https://sip.newageos.top:60008/soft.html) and double-click it (no extraction or installation needed).
+1. Download the appropriate EXE from [Release v2.0.1](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.1) or the [60008 download portal](https://sip.newageos.top:60008/soft.html) and double-click it (no extraction or installation needed).
 2. In Network settings, confirm the STUN server and UPnP switch; use "Probe Window" to inspect the public egress and current port block.
 3. Add a mapping: choose UDP/TCP, local port (blank = auto), service address/port, name, notification script, BT leech guard and PROXY protocol; check "Use PortSniper module" for targeted hole punching.
 4. Start/stop/delete mappings, inspect connections and blacklist; minimize to tray to release WebView2 while forwarding continues; closing the window stops all mappings, removes UPnP rules and cleans up the temp directory.
 5. Switch between Simplified Chinese and English at any time from the top bar or tray menu.
 
-See [English usage guide](README-EN.txt), [English release notes](docs/RELEASE-NOTES-v2.0.0.en.md), [使用说明](使用说明.txt) and [简体中文发布说明](docs/RELEASE-NOTES-v2.0.0.zh-CN.md) for details.
+See [English usage guide](README-EN.txt), [English release notes](docs/RELEASE-NOTES-v2.0.1.en.md), [使用说明](使用说明.txt) and [简体中文发布说明](docs/RELEASE-NOTES-v2.0.1.zh-CN.md) for details.
 
 ### Data & settings locations
 
@@ -73,7 +80,7 @@ See [English usage guide](README-EN.txt), [English release notes](docs/RELEASE-N
 ```powershell
 npm install --no-audit --no-fund
 npm run typecheck      # 3 strict tsconfigs
-npm test               # 15 files / 86 tests
+npm test               # 15 files / 89 tests
 npm run test:e2e       # 7 tests (system Edge)
 npm run build:v2       # dist-v2/ four EXEs, build-info.json, SHA256SUMS.txt
 node scripts\smoke-v2.mjs   # real-window smoke for all four EXEs

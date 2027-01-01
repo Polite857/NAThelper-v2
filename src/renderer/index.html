@@ -14,7 +14,7 @@
             <svg viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M7 20.5V11.2c0-1.1.9-2 2-2h14c1.1 0 2 .9 2 2v9.3M9.5 20.5h13M11 11.5h.01M15 11.5h.01M19 11.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 24.5a6 6 0 0 1 10 0" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="24.5" r="2" fill="#5eead4"/></svg>
           </div>
           <div class="brand-text"><span class="brand-name">NAThelper</span><span class="brand-sub" data-i18n="ui.html.2">NAT 穿透映射助手</span></div>
-          <span class="version-pill">v<span id="app-version">2.0.0</span></span>
+          <span class="version-pill">v<span id="app-version">2.0.1</span></span>
         </div>
         <div class="topbar-right">
           <div class="lang-switch" role="group" aria-label="界面语言 / Language" data-i18n-aria-label="ui.html.3"><button id="lang-zh" type="button" class="lang-btn active" data-lang="zh-CN" data-i18n="ui.html.4">简体中文</button><button id="lang-en" type="button" class="lang-btn" data-lang="en">English</button></div>
@@ -45,7 +45,7 @@
               <div class="field-group">
                 <label for="stun-input" data-i18n="ui.html.18">STUN 服务器</label>
                 <div class="input-with-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12h16.4M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5S14.4 18.2 12 20.5C9.6 18.2 8.4 15.4 8.4 12S9.6 5.8 12 3.5Z" stroke="currentColor" stroke-width="1.6"/></svg><input id="stun-input" type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="IP:端口" data-i18n-placeholder="ui.html.19" aria-describedby="stun-help" /></div>
-                <span id="stun-help" class="help-text" data-i18n="ui.html.20">格式 IP:端口 · 保活间隔 30 秒 · 仅 IPv4 / 支持主机名</span>
+                <span id="stun-help" class="help-text" data-i18n="ui.html.20">格式 主机名或IP:端口（省略端口默认 3478）· 保活间隔 30 秒 · 仅 IPv4 / 仅查询 A 记录</span>
               </div>
               <div class="switch-row">
                 <div><div class="switch-title" data-i18n="ui.html.21">启用 UPnP 自动端口映射</div><div class="switch-sub" data-i18n="ui.html.22">优先向路由器申请端口，租期 3600 秒，每 25 分钟续约</div></div>
@@ -155,6 +155,11 @@
     </dialog>
 
     <div id="toast-stack" class="toast-stack" aria-live="assertive"></div>
+    <dialog id="startup-tutorial" class="modal tutorial-dialog" aria-labelledby="tutorial-title">
+      <div class="modal-head"><div><div class="eyebrow eyebrow-dark">STARTUP GUIDE</div><h2 id="tutorial-title" data-i18n="ui.html.121">eMule / BT 类软件配置说明</h2></div><button class="icon-btn" data-close="startup-tutorial" type="button" aria-label="关闭启动教程" data-i18n-aria-label="ui.html.124"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <div class="tutorial-body" data-i18n="ui.html.122">\n这类软件要求「服务端口（软件监听端口）」与「外部端口（NAT 打洞后对外暴露的端口）」完全一致，否则无法接收入站连接；网站等普通服务没有此要求。\n\n配置步骤：\n1. 先用「外部端口检测」任取一个未被占用的端口作为本地端口，记下检测到的外部端口。\n2. 将软件的监听端口改为该外部端口。\n3. 在 NAThelper 中新建映射：服务端口填刚修改的软件监听端口，本地端口填第 1 步任取的端口。\n4. 建立映射后，确认「服务端口」与外部端口一致，即表示配置成功。\n\n注意事项：\n运营商 NAT 设备的 UDP 映射超时通常较短。若外部端口检测与实际建立映射间隔过久，运营商侧可能已清除该条目，导致外部端口与预期不符。可在建立映射前反复点击「外部端口检测」刷新 NAT 条目，直到映射建立成功。\n\n使用 PortSniper 模块时：\n无需填写本地端口，直接输入期望的外部端口。请先用「分配窗口探测」确认该端口落在运营商当前分配窗口内，否则无法映射指定端口（除非重新拨号，直到获得包含该端口的分配窗口）。</div>
+      <div class="modal-foot"><span class="soft-label" data-i18n="ui.html.123">每次启动都会显示本说明</span><button id="tutorial-close" class="btn btn-small btn-primary" data-close="startup-tutorial" type="button" data-i18n="ui.html.99">关闭</button></div>
+    </dialog>
     <div id="boot-error" class="boot-error" hidden></div>
     <script type="module" src="./main.ts"></script>
   </body>

@@ -54,7 +54,7 @@ try {
     webView2: 'system runtime (CDP smoke only)', executable: exe, userData,
   };
   console.log(JSON.stringify(info));
-  if (bootVisible || version !== '2.0.0' || host !== '127.0.0.1' || !info.legacyScriptDirDetected || !proc.MainWindowHandle) failed = true;
+  if (bootVisible || version !== '2.0.1' || host !== '127.0.0.1' || !info.legacyScriptDirDetected || !proc.MainWindowHandle) failed = true;
   const port = new URL(page.url()).port;
   await page.evaluate(() => window.close()).catch(() => undefined);
   const closeStartedAt = Date.now();

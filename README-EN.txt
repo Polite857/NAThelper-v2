@@ -1,4 +1,4 @@
-NAThelper v2.0.0 Usage Guide (English)
+NAThelper v2.0.1 Usage Guide (English)
 =====================================
 
 1. Run (portable single file, no installation)
@@ -18,7 +18,9 @@ NAThelper v2.0.0 Usage Guide (English)
    - Automation overrides: NATHELPER_LANG=zh-CN|en or --lang=zh-CN|en.
 
 3. Common operations
-   - Network settings: confirm STUN server (default 106.55.38.133:60887) and UPnP switch;
+0. Startup guide: every launch shows the "Configuration Guide for eMule / BT Applications" with configuration steps, carrier NAT UDP mapping timeout notes and PortSniper allocation window guidance. Clicking Close only dismisses this session; it appears again on the next launch.
+   - Default STUN is sip.newageos.top:60887; omitting the port uses 3478; hostnames resolve via A records only.
+   - Network settings: confirm STUN server (default sip.newageos.top:60887) and UPnP switch;
      'Probe Window' shows the public egress and current port block.
    - Add mapping: UDP/TCP, local port (blank = random), service address/port, name, notification
      script, BT leech guard, PROXY protocol; check 'Use PortSniper module' for targeted hole
@@ -42,10 +44,10 @@ NAThelper v2.0.0 Usage Guide (English)
    - XP/Vista/7 unsupported; x86 variant not tested on a physical 32-bit Windows machine.
 
 6. Checksums (SHA-256)
-NAThelper-x64.exe          102666264  dd78b6e4fa771925fde62e152cbfdd84c46f7cf30c58ca4265d72f2a9b22dd12
-NAThelper-x86.exe           97740629  49cbb140421194825427ddd4bb9a907cb07c7dfe00bd546ef020732a8e6813cb
-NAThelper-NoNode-x64.exe    66464139  d67f963e71bd825a4ea33100a7ca0c78116a83e9673a849c9a32d4fd29c424f5
-NAThelper-NoNode-x86.exe    60944729  18368ec9fb5d6f65d9f2c18d37ed98c32ac200c8a630d3e0756ba78fa264d661
+NAThelper-x64.exe          102666402  b7c7b577da58ec96e5dd6f2a16d3f9e97c28557611b72fe590999ffe36eca426
+NAThelper-x86.exe           97739796  b67b1252d83b7dc42f7fe035d2900764c24755ac26f9343eb104a85a40c68a02
+NAThelper-NoNode-x64.exe    66468822  05ec13ab8e5b0317ba894d44cf38f3f9761acc401a192d98cb22b0a947e82055
+NAThelper-NoNode-x86.exe    60949412  a46507e39fb75ed3844b2ca68d6673a2f4b231fa20203140b2fc3d899aecac54
 
 7. License
 GNU General Public License v3 (GPL-3.0-only); see LICENSE.

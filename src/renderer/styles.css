@@ -247,6 +247,8 @@ dialog.modal { width: min(920px, calc(100vw - 48px)); max-height: min(790px, cal
 dialog.modal[open] { display: flex; flex-direction: column; animation: modal-in 0.16s ease-out; }
 dialog.modal::backdrop { background: rgba(3, 19, 33, 0.58); backdrop-filter: blur(3px); }
 dialog.modal-wide { width: min(1060px, calc(100vw - 48px)); }
+dialog.tutorial-dialog { width: min(780px, calc(100vw - 48px)); }
+.tutorial-body { flex: 1 1 auto; overflow-y: auto; min-height: 180px; padding: 0 24px 6px; color: #38536c; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #c6d6e3 transparent; }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 22px 24px 13px; flex: 0 0 auto; }
 .eyebrow-dark { color: #0d8f88; font-size: 9px; letter-spacing: 0.17em; }
 .modal-head h2 { margin: 5px 0 4px; font-family: var(--font-display); color: #163147; font-size: 23px; font-weight: 600; }

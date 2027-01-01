@@ -4,7 +4,7 @@
 const { probeUdpPort, probeTcpPort } = require('../dist/core/stun.js');
 (async () => {
   const results = {};
-  try { results.udp = await probeUdpPort(45679, '106.55.38.133', 60887); } catch (e) { results.udpError = e.message; }
-  try { results.tcp = await probeTcpPort('106.55.38.133', 60887, { localPort: 45680 }); } catch (e) { results.tcpError = e.message; }
+  try { results.udp = await probeUdpPort(45679, 'sip.newageos.top', 60887); } catch (e) { results.udpError = e.message; }
+  try { results.tcp = await probeTcpPort('sip.newageos.top', 60887, { localPort: 45680 }); } catch (e) { results.tcpError = e.message; }
   console.log(JSON.stringify(results));
 })();

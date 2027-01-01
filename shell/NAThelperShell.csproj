@@ -12,9 +12,9 @@
     <ApplicationIcon>..\build\icon.ico</ApplicationIcon>
     <AssemblyName>NAThelper</AssemblyName>
     <RootNamespace>NAThelper</RootNamespace>
-    <Version>2.0.0</Version>
-    <FileVersion>2.0.0.0</FileVersion>
-    <InformationalVersion>2.0.0</InformationalVersion>
+    <Version>2.0.1</Version>
+    <FileVersion>2.0.1.0</FileVersion>
+    <InformationalVersion>2.0.1</InformationalVersion>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

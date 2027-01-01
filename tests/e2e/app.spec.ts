@@ -87,6 +87,19 @@ async function openApp(ws: { userData: string; scripts: string }): Promise<AppSe
   await expect(page.locator('#boot-error')).toBeHidden();
   await expect(page.locator('#app-version')).toHaveText(/^\d+\.\d+\.\d+$/);
   await expect(page.locator('#backend-host')).not.toHaveValue('');
+  // 每次启动都会显示内置教程；关闭只影响本次会话，无「不再显示」持久化开关。
+  await expect(page.locator('#startup-tutorial')).toBeVisible();
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  if (lang === 'en') {
+    await expect(page.locator('#tutorial-title')).toHaveText('Configuration Guide for eMule / BT Applications');
+    await expect(page.locator('#startup-tutorial .tutorial-body')).toContainText('UDP mapping timeout on carrier NAT devices');
+  } else {
+    await expect(page.locator('#tutorial-title')).toHaveText('eMule / BT 类软件配置说明');
+    await expect(page.locator('#startup-tutorial .tutorial-body')).toContainText('运营商 NAT 设备的 UDP 映射超时通常较短');
+  }
+  await expect(page.locator('#startup-tutorial input[type="checkbox"]')).toHaveCount(0);
+  await page.locator('#tutorial-close').click();
+  await expect(page.locator('#startup-tutorial')).toBeHidden();
   return { server, browser, context, page, pageErrors };
 }
 
@@ -395,6 +408,10 @@ test('日志 DOM 与内存数组/计数一致：2500 上限、重新 bootstrap�
   // 重新 bootstrap（刷新页面）：仍只渲染最后 2500 条，计数一致。
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('#app-version')).toHaveText(/^\d+\.\d+\.\d+$/);
+  // 刷新页面（重新启动前端）仍会显示教程；关闭后继续测试。
+  await expect(page.locator('#startup-tutorial')).toBeVisible();
+  await page.locator('#tutorial-close').click();
+  await expect(page.locator('#startup-tutorial')).toBeHidden();
   await expect.poll(domCount, { timeout: 30000 }).toBe(2500);
   await expect(page.locator('#log-count')).toHaveText('2500 条');
 

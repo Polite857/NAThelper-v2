@@ -129,10 +129,10 @@ describe('i18n 简体中文 / 英语切换', () => {
   });
   it('已代入占位符的日志在切换语言后可整句重译', () => {
     setUiLang('zh-CN');
-    const zh = uiText('NAThelper {0} 已启动（TypeScript / 本机 Node 本地服务版）', { 0: '2.0.0' });
+    const zh = uiText('NAThelper {0} 已启动（TypeScript / 本机 Node 本地服务版）', { 0: '2.0.1' });
     setUiLang('en');
     const en = uiText(zh);
-    expect(en).toBe('NAThelper 2.0.0 started (TypeScript / local Node service)');
+    expect(en).toBe('NAThelper 2.0.1 started (TypeScript / local Node service)');
     expect(canonicalText(en)).toBe(zh);
     setUiLang('zh-CN');
     expect(uiText(canonicalText(en))).toBe(zh);

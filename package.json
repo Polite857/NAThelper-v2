@@ -1,6 +1,6 @@
 {
   "name": "nathelper-ts",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "NAThelper — NAT 穿透映射助手（TypeScript + 本机 Node / WebView2 薄壳）",
   "main": "dist/main/main.js",

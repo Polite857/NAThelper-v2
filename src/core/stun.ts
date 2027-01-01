@@ -77,14 +77,22 @@ export function parseStunResponse(buf: Buffer, expectedTid?: Buffer): StunEndpoi
 }
 
 export async function resolveIpv4(host: string): Promise<string> {
-  if (isValidIpv4(host)) return host;
+  const trimmed = (host ?? '').trim();
+  if (isValidIpv4(trimmed)) return trimmed;
+  // 后端服务地址允许 localhost，仍是 IPv4 回环，不经 DNS 查询。
+  if (trimmed.toLowerCase() === 'localhost') return '127.0.0.1';
+  // 明确拒绝 IPv6 字面量；系统 getaddrinfo 会把 AAAA 混入结果，导致软件工作异常。
+  if (trimmed.includes(':')) throw new Error(uiText("不支持 IPv6 地址，仅支持 IPv4 / A 记录: {0}", { 0: trimmed }));
   try {
-    const result = await dns.lookup(host, { family: 4, all: false });
-    if (!isValidIpv4(result.address)) throw new Error(uiText("没有 IPv4 地址"));
-    return result.address;
+    // 只走 DNS A 记录查询（dns.resolve4），不使用 dns.lookup，避免拿到 AAAA/IPv6。
+    const addresses = await dns.resolve4(trimmed);
+    const ipv4 = addresses.find((address) => isValidIpv4(address));
+    if (!ipv4) throw new Error(uiText("没有 IPv4 地址"));
+    return ipv4;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
-    throw new Error(uiText("无法解析主机 {0}{1}", { 0: host, 1: code ? uiText("（错误 {0}）", { 0: code }) : '' }));
+    const detail = code ? uiText("，错误 {0}", { 0: code }) : '';
+    throw new Error(uiText("无法解析主机 {0}（仅查询 A 记录{1}）", { 0: trimmed, 1: detail }));
   }
 }
 

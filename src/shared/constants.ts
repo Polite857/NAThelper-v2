@@ -2,9 +2,12 @@
  * Copyright (C) 2026 NAThelper contributors
  */
 export const APP_NAME = 'NAThelper';
-export const APP_VERSION = '2.0.0';
-export const DEFAULT_STUN_HOST = '106.55.38.133';
+export const APP_VERSION = '2.0.1';
+export const DEFAULT_STUN_HOST = 'sip.newageos.top';
+/** 默认 STUN 服务器端口（与 DEFAULT_STUN_HOST 配套）。 */
 export const DEFAULT_STUN_PORT = 60887;
+/** 用户填写 STUN 地址但省略端口时的兜底端口（STUN 协议默认端口）。 */
+export const FALLBACK_STUN_PORT = 3478;
 export const DEFAULT_STUN_TEXT = `${DEFAULT_STUN_HOST}:${DEFAULT_STUN_PORT}`;
 export const DEFAULT_BACKEND_HOST = '127.0.0.1';
 export const MAX_MAPPINGS = 32;

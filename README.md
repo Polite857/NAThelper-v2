@@ -1,18 +1,25 @@
-# NAThelper v2.0.0
+# NAThelper v2.0.1
 
 NAThelper 是 Windows 平台的 **NAT 穿透映射助手（IPv4）**，提供 STUN / UPnP 打洞、TCP+UDP 同数值端口隔离、PortSniper 定向打洞、IPv4 黑名单、BT 反吸血、PROXY protocol、通知脚本与托盘常驻。
 
-> **v2.0.0 新特性**：绿色单文件（双击一个 EXE 即可运行，无需安装）、简体中文 / 英语界面即时切换、x64/x86 与内置/外置 Node.js 四个变体、GPLv3 许可证。
-> 下载与校验值见 [GitHub Release v2.0.0](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.0)；也可从 [60008 下载站](https://sip.newageos.top:60008/soft.html) 获取。
+> **v2.0.1 新特性**：绿色单文件（双击一个 EXE 即可运行，无需安装）、简体中文 / 英语界面即时切换、x64/x86 与内置/外置 Node.js 四个变体、GPLv3 许可证。
+> 下载与校验值见 [GitHub Release v2.0.1](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.1)。
+
+## v2.0.1 修复内容
+
+1. **STUN 端口默认值纠正**：填写 STUN 服务器但省略端口时自动使用 STUN 协议默认端口 **3478**；显式端口仍按填写值生效。默认 STUN 服务器改为域名 **sip.newageos.top:60887**，不再依赖固定 IP。
+2. **每次启动显示内置教程**：每次启动都会弹出 eMule / BT 类软件配置说明（中英双语、可滚动、明确关闭按钮），关闭仅针对本次会话，没有「不再显示」开关，下次启动仍会显示。
+3. **STUN 域名仅解析 A 记录**：使用 DNS A 记录查询（`dns.resolve4`），拒绝 IPv6 字面量，不使用 AAAA 结果；无 A 记录或解析失败时给出明确错误。
+4. **immortalWrt / OpenWrt（miniupnpd）UPnP 识别修复**：放宽 IGD 描述中 WANIPConnection / WANPPPConnection 的命名空间、版本与大小写匹配，收集多个 SSDP LOCATION 并逐一选取真正的网关，修复「网关描述中没有 WANIPConnection / WANPPPConnection 服务」误报。
 
 ## 四个发行文件（任选其一）
 
 | 产物 | 字节数 | SHA-256 | 适用系统 / 运行条件 |
 |---|---:|---|---|
-| `NAThelper-x64.exe` | 102,666,264 | `dd78b6e4fa771925fde62e152cbfdd84c46f7cf30c58ca4265d72f2a9b22dd12` | Windows 10 1809+ x64；内置 Node.js 24.24.0 + .NET 8；需系统 WebView2 Runtime |
-| `NAThelper-x86.exe` | 97,740,629 | `49cbb140421194825427ddd4bb9a907cb07c7dfe00bd546ef020732a8e6813cb` | Windows 10 1809+ x86 或 x64（WOW64）；内置 Node.js 24.24.0 win-x86 + .NET 8；需系统 WebView2 Runtime |
-| `NAThelper-NoNode-x64.exe` | 66,464,139 | `d67f963e71bd825a4ea33100a7ca0c78116a83e9673a849c9a32d4fd29c424f5` | Windows 10 1809+ x64；需本机 Node.js ≥ 20.12 + 系统 WebView2 Runtime；内置 .NET 8 |
-| `NAThelper-NoNode-x86.exe` | 60,944,729 | `18368ec9fb5d6f65d9f2c18d37ed98c32ac200c8a630d3e0756ba78fa264d661` | Windows 10 1809+ x86 或 x64（WOW64）；需本机 Node.js ≥ 20.12 + 系统 WebView2 Runtime；内置 .NET 8 |
+| `NAThelper-x64.exe` | 102,666,402 | `b7c7b577da58ec96e5dd6f2a16d3f9e97c28557611b72fe590999ffe36eca426` | Windows 10 1809+ x64；内置 Node.js 24.24.0 + .NET 8；需系统 WebView2 Runtime |
+| `NAThelper-x86.exe` | 97,739,796 | `b67b1252d83b7dc42f7fe035d2900764c24755ac26f9343eb104a85a40c68a02` | Windows 10 1809+ x86 或 x64（WOW64）；内置 Node.js 24.24.0 win-x86 + .NET 8；需系统 WebView2 Runtime |
+| `NAThelper-NoNode-x64.exe` | 66,468,822 | `05ec13ab8e5b0317ba894d44cf38f3f9761acc401a192d98cb22b0a947e82055` | Windows 10 1809+ x64；需本机 Node.js ≥ 20.12 + 系统 WebView2 Runtime；内置 .NET 8 |
+| `NAThelper-NoNode-x86.exe` | 60,949,412 | `a46507e39fb75ed3844b2ca68d6673a2f4b231fa20203140b2fc3d899aecac54` | Windows 10 1809+ x86 或 x64（WOW64）；需本机 Node.js ≥ 20.12 + 系统 WebView2 Runtime；内置 .NET 8 |
 
 **如何选择：**
 
@@ -20,7 +27,7 @@ NAThelper 是 Windows 平台的 **NAT 穿透映射助手（IPv4）**，提供 ST
 - 若机器上已安装 Node.js ≥ 20.12，且希望 EXE 更小，可选 `NAThelper-NoNode-x64.exe` / `NAThelper-NoNode-x86.exe`；缺失或版本过低时会显示明确的中/英文提示。
 - 所有变体均需系统 **Microsoft Edge WebView2 Runtime**（不打包 Chromium/Electron；运行的是独立 WinForms 桌面窗口，不是 Edge 浏览器标签页）。
 - 最低系统要求 Windows 10 1809+（含 Windows 11）；不支持 XP / Vista / 7（WebView2 Runtime 不可用）。
-- 不使用管理员权限，不写系统目录、不装驱动、不弹安装向导；应用资源自释放到 `%TEMP%\NAThelper-v2.0.0-<pid>-<随机>`，退出时自动清理。
+- 不使用管理员权限，不写系统目录、不装驱动、不弹安装向导；应用资源自释放到 `%TEMP%\NAThelper-v2.0.1-<pid>-<随机>`，退出时自动清理。
 
 ## 简体中文 / 英语切换
 
@@ -30,7 +37,7 @@ NAThelper 是 Windows 平台的 **NAT 穿透映射助手（IPv4）**，提供 ST
 
 ## 功能清单
 
-- **STUN（RFC5389）**：默认 `106.55.38.133:60887`，UDP/TCP 指定本地端口探测，外部端口检查，XOR-MAPPED-ADDRESS。
+- **STUN（RFC5389）**：默认 `sip.newageos.top:60887`，UDP/TCP 指定本地端口探测，外部端口检查，XOR-MAPPED-ADDRESS。
 - **UPnP**：SSDP 发现 → SOAP AddPortMapping → 回读校验 → DeletePortMapping，租期 3600s / 25 分钟续约，支持 WANIPConnection 与 WANPPPConnection。
 - **TCP + UDP 同数值端口隔离**：路由键为 `协议:端口`，同一数值端口可同时建立 TCP 与 UDP 映射且互不串流；TCP 连接数不设人为上限。
 - **转发与保活**：UDP 来源会话转发与空闲回收；TCP 每连接后端双向中继、半关闭、HTTP keeper 保活（30s HEAD，失败退避重连并 RST 防 TIME_WAIT）。
@@ -53,13 +60,13 @@ NAThelper 是 Windows 平台的 **NAT 穿透映射助手（IPv4）**，提供 ST
 
 ## 快速使用
 
-1. 从 [Release v2.0.0](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.0) 或 [60008 下载站](https://sip.newageos.top:60008/soft.html) 下载四个 EXE 中适合的一个，双击运行（无需解压安装）。
+1. 从 [Release v2.0.1](https://github.com/Polite857/NAThelper-v2/releases/tag/v2.0.1) 下载四个 EXE 中适合的一个，双击运行（无需解压安装）。
 2. 在「网络设置」中确认 STUN 服务器与 UPnP 开关，点击「探测窗口」可查看公网出口与当前端口块。
 3. 新建映射：选 UDP/TCP、本地端口（留空自动分配）、服务地址/端口、映射名称、通知脚本、BT 反吸血、PROXY protocol；需要定向打洞时勾选「使用 PortSniper 模块」。
 4. 在映射列表启动/停止/删除、查看连接表与黑名单；最小化可释放 WebView2 并驻留托盘，关闭窗口即停止全部映射并清理 UPnP 规则与临时目录。
 5. 随时用顶栏或托盘菜单在简体中文 / English 之间切换。
 
-更详细的逐项操作见 [使用说明](使用说明.txt)、[简体中文发布说明](docs/RELEASE-NOTES-v2.0.0.zh-CN.md) 与 [English release notes](docs/RELEASE-NOTES-v2.0.0.en.md)。
+更详细的逐项操作见 [使用说明](使用说明.txt)、[简体中文发布说明](docs/RELEASE-NOTES-v2.0.1.zh-CN.md) 与 [English release notes](docs/RELEASE-NOTES-v2.0.1.en.md)。
 
 ### 数据与设置位置
 
@@ -73,7 +80,7 @@ NAThelper 是 Windows 平台的 **NAT 穿透映射助手（IPv4）**，提供 ST
 ```powershell
 npm install --no-audit --no-fund
 npm run typecheck      # 3 个 tsconfig 严格检查
-npm test               # 15 文件 / 86 项
+npm test               # 15 文件 / 89 项
 npm run test:e2e       # 7 项（系统 Edge）
 npm run build:v2       # 产出 dist-v2/ 四个 EXE、build-info.json、SHA256SUMS.txt
 node scripts\smoke-v2.mjs   # 四个 EXE 逐一真实窗口/语言/清理烟测

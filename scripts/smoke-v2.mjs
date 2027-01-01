@@ -28,7 +28,7 @@ async function freePort() {
   return port;
 }
 function tempDirs() {
-  try { return new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('NAThelper-v2.0.0-'))); }
+  try { return new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('NAThelper-v2.0.1-'))); }
   catch { return new Set(); }
 }
 function childNodePath(pid) {
@@ -66,7 +66,24 @@ async function runExe(exe, userData, baseDir, langEnv, args = []) {
       return null;
     }, 25000, 'WebView2 page');
     await page.waitForSelector('#app-version', { timeout: 15000 });
-    await page.waitForFunction(() => document.querySelector('#app-version')?.textContent?.trim() === '2.0.0', null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector('#app-version')?.textContent?.trim() === '2.0.1', null, { timeout: 15000 });
+    // 每次启动都必须显示内置教程，且无「不再显示」开关；关闭后本次会话可继续操作。
+    await page.waitForSelector('#startup-tutorial[open]', { timeout: 15000 });
+    const tutorial = await page.evaluate(() => ({
+      title: document.querySelector('#tutorial-title')?.textContent?.trim() ?? '',
+      body: document.querySelector('#startup-tutorial .tutorial-body')?.textContent ?? '',
+      closeBtn: !!document.querySelector('#tutorial-close'),
+      persistCheckbox: document.querySelectorAll('#startup-tutorial input[type="checkbox"]').length,
+      lang: document.documentElement.lang,
+    }));
+    if (tutorial.lang === 'en'
+      ? !tutorial.title.includes('Configuration Guide for eMule / BT Applications') || !tutorial.body.includes('UDP mapping timeout on carrier NAT devices')
+      : !tutorial.title.includes('eMule / BT 类软件配置说明') || !tutorial.body.includes('运营商 NAT 设备的 UDP 映射超时通常较短'))
+      throw new Error('Startup tutorial text mismatch: ' + JSON.stringify(tutorial));
+    if (!tutorial.closeBtn || tutorial.persistCheckbox !== 0)
+      throw new Error('Startup tutorial close control missing or persistent dismiss present: ' + JSON.stringify(tutorial));
+    await page.locator('#tutorial-close').click();
+    await page.waitForFunction(() => !document.querySelector('#startup-tutorial')?.open, null, { timeout: 8000 });
     const newDirs = [...tempDirs()].filter((d) => !before.has(d));
     const extractDir = newDirs.length === 1 ? path.join(os.tmpdir(), newDirs[0]) : null;
     if (!extractDir || !fs.existsSync(path.join(extractDir, 'app', 'dist', 'main', 'main.js')))
@@ -80,6 +97,8 @@ async function runExe(exe, userData, baseDir, langEnv, args = []) {
       windowTitle: windowTitle(shell.pid),
       pageTitle: await page.title(),
       htmlLang: await page.evaluate(() => document.documentElement.lang),
+      tutorialShown: true,
+      tutorialClosed: true,
       formTitle: await page.locator('#form-title').textContent(),
       logText: await page.locator('#logs').innerText(),
       port: new URL(page.url()).port,
@@ -157,6 +176,7 @@ async function verifyOne(file, embeddedNode) {
       file, embeddedNode, zhTitle: s1.pageTitle, enTitle, nativeTitle: s1.windowTitle,
       nodeExe: s1.nodeExe, nodeInTemp: s1.nodeInTemp,
       extractDirCreated: true, extractDirRemoved: close1.extractDirRemoved && close2.extractDirRemoved,
+      startupTutorialEveryLaunch: s1.tutorialShown && s2.tutorialShown && third.state.tutorialShown,
       languageSwitchAndPersistence: true, cliLangOverride: true, mappingCreated: true,
       gracefulClose: close1.exitCode === 0 && close2.exitCode === 0 && close3.exitCode === 0,
     };

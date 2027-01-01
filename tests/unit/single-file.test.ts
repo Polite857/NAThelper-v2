@@ -16,10 +16,10 @@ function peInfo(buf: Buffer) {
   return { machine: buf.readUInt16LE(pe + 4), subsystem: buf.readUInt16LE(pe + 24 + 68) };
 }
 
-describe('v2.0.0 绿色单文件与 GPLv3 交付物', () => {
+describe('v2.0.1 绿色单文件与 GPLv3 交付物', () => {
   it('package.json 版本与许可证、完整 GPLv3 LICENSE 一致', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    expect(pkg.version).toBe('2.0.0');
+    expect(pkg.version).toBe('2.0.1');
     expect(pkg.license).toBe('GPL-3.0-only');
     expect(pkg.scripts['build:v2']).toBe('node scripts/build-v2.mjs');
     const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
@@ -31,7 +31,7 @@ describe('v2.0.0 绿色单文件与 GPLv3 交付物', () => {
   it('四个精确命名 EXE 的 PE 头、内嵌 NATHPAK1 负载与哈希一致', () => {
     const info = JSON.parse(fs.readFileSync(path.join(distV2, 'build-info.json'), 'utf8'));
     const sums = fs.readFileSync(path.join(distV2, 'SHA256SUMS.txt'), 'utf8').trim().split(/\r?\n/);
-    expect(info.appVersion).toBe('2.0.0');
+    expect(info.appVersion).toBe('2.0.1');
     expect(info.license).toBe('GPL-3.0-only');
     expect(info.artifacts.map((a: any) => a.file)).toEqual(names);
     for (const artifact of info.artifacts) {

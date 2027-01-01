@@ -75,6 +75,7 @@ const blacklistEmpty = $<HTMLDivElement>('blacklist-empty');
 const blacklistFeedback = $<HTMLDivElement>('blacklist-feedback');
 const blacklistSummary = $<HTMLSpanElement>('blacklist-summary');
 const toastStack = $<HTMLDivElement>('toast-stack');
+const tutorialDialog = $<HTMLDialogElement>('startup-tutorial');
 const notifyDialog = $<HTMLDialogElement>('notify-dialog');
 const notifyDialogTitle = $<HTMLHeadingElement>('notify-dialog-title');
 const notifyDialogSub = $<HTMLParagraphElement>('notify-dialog-sub');
@@ -702,7 +703,7 @@ connectionsDialog.addEventListener('close', () => { connectionOpenId = null; con
 
 // ---------- dialogs / blacklist ----------
 document.querySelectorAll<HTMLElement>('[data-close]').forEach((btn) => btn.addEventListener('click', () => { const d = document.getElementById(btn.dataset.close ?? ''); if (d instanceof HTMLDialogElement) d.close(); }));
-for (const dialog of [connectionsDialog, blacklistDialog, notifyDialog]) {
+for (const dialog of [connectionsDialog, blacklistDialog, notifyDialog, tutorialDialog]) {
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 }
 blacklistBtn.addEventListener('click', () => { blacklistFeedback.textContent = ''; renderBlacklist(); if (!blacklistDialog.open) blacklistDialog.showModal(); });
@@ -769,6 +770,8 @@ async function bootstrap(): Promise<void> {
   $<HTMLElement>('app-version').textContent = b.appVersion || APP_VERSION;
   const initialLang = b.uiLang ?? b.settings?.uiLang;
   if (initialLang) { setUiLang(initialLang); applyI18n(initialLang); }
+  // 每次启动都显示内置教程；关闭仅作用于本次会话，不写入任何持久化开关。
+  if (!tutorialDialog.open) tutorialDialog.showModal();
   stunInput.value = settings.lastStun || DEFAULT_STUN_TEXT;
   backendHost.value = settings.lastBackendHost || DEFAULT_BACKEND_HOST;
   usePortSniper.checked = settings.lastUsePortSniper === true;

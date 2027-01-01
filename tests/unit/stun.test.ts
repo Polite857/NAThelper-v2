@@ -1,10 +1,12 @@
 import dgram from 'node:dgram';
-import { afterEach, describe, expect, it } from 'vitest';
-import { buildStunRequest, parseStunResponse, probeTcpPort, probeUdpPort, queryUdpStunOnSocket } from '../../src/core/stun';
+import dns from 'node:dns/promises';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildStunRequest, parseStunResponse, probeTcpPort, probeUdpPort, queryUdpStunOnSocket, resolveIpv4 } from '../../src/core/stun';
 import { getFreeTcpPort, getFreeUdpPort, LocalStunServer } from '../helpers/test-utils';
 
 const servers: LocalStunServer[] = []; const sockets: dgram.Socket[] = [];
 afterEach(async () => { for (const s of sockets.splice(0)) { try { s.close(); } catch { /* ignore */ } } for (const s of servers.splice(0)) await s.close(); });
+afterEach(() => vi.restoreAllMocks());
 
 describe('STUN 编解码与探测', () => {
   it('Binding Request 为 20 字节 RFC 5389 消息，事务 ID 在偏移 8', () => {
@@ -31,5 +33,32 @@ describe('STUN 编解码与探测', () => {
     const server = await LocalStunServer.start(); servers.push(server); const local = await getFreeTcpPort();
     const external = await probeTcpPort(server.host, server.port, { localPort: local });
     expect(external).toEqual({ address: '127.0.0.1', port: local }); expect(server.tcpQueries).toBeGreaterThan(0);
+  });
+
+  it('resolveIpv4 仅查询 DNS A 记录：IPv4/localhost 直通，拒绝 IPv6 与仅 AAAA', async () => {
+    const lookupSpy = vi.spyOn(dns, 'lookup');
+    const resolve4Spy = vi.spyOn(dns, 'resolve4').mockResolvedValue(['203.0.113.9']);
+    expect(await resolveIpv4('192.0.2.7')).toBe('192.0.2.7');
+    expect(await resolveIpv4('localhost')).toBe('127.0.0.1');
+    expect(resolve4Spy).not.toHaveBeenCalled();
+    expect(await resolveIpv4('sip.newageos.top')).toBe('203.0.113.9');
+    expect(resolve4Spy).toHaveBeenCalledWith('sip.newageos.top');
+    expect(lookupSpy).not.toHaveBeenCalled();
+    // CNAME -> A 由 resolve4 返回的 A 记录收敛
+    resolve4Spy.mockResolvedValueOnce(['198.51.100.42']);
+    expect(await resolveIpv4('alias.example.net')).toBe('198.51.100.42');
+    await expect(resolveIpv4('2001:db8::1')).rejects.toThrow(/IPv6/);
+    await expect(resolveIpv4('[2001:db8::1]')).rejects.toThrow(/IPv6/);
+    expect(resolve4Spy).toHaveBeenCalledTimes(2);
+    // 仅 AAAA / 无 A 记录与解析失败都给出清晰错误
+    const enodata = Object.assign(new Error('ENODATA'), { code: 'ENODATA' });
+    resolve4Spy.mockRejectedValueOnce(enodata);
+    await expect(resolveIpv4('aaaa-only.example.net')).rejects.toThrow(/A 记录.*ENODATA/);
+    const enotfound = Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' });
+    resolve4Spy.mockRejectedValueOnce(enotfound);
+    await expect(resolveIpv4('missing.example.net')).rejects.toThrow(/A 记录.*ENOTFOUND/);
+    resolve4Spy.mockResolvedValueOnce([]);
+    await expect(resolveIpv4('empty.example.net')).rejects.toThrow(/A 记录/);
+    vi.restoreAllMocks();
   });
 });

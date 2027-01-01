@@ -2,7 +2,7 @@
  * Copyright (C) 2026 NAThelper contributors
  */
 import { uiText } from './i18n';
-import { DEFAULT_STUN_PORT, MAX_MAPPINGS } from './constants';
+import { FALLBACK_STUN_PORT, MAX_MAPPINGS } from './constants';
 import type { Protocol } from './types';
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -20,10 +20,10 @@ export function parseStunEndpoint(text: string): Parsed<{ host: string; port: nu
   if (!raw) return { ok: false, error: uiText("STUN 服务器不能为空") };
   const colonCount = (raw.match(/:/g) ?? []).length;
   if (colonCount > 1) {
-    return { ok: false, error: uiText("暂不支持 IPv6 形式的 STUN 地址，请使用 IPv4:端口") };
+    return { ok: false, error: uiText("暂不支持 IPv6 形式的 STUN 地址，请使用 IPv4 或域名:端口") };
   }
   let host = raw;
-  let port = DEFAULT_STUN_PORT;
+  let port = FALLBACK_STUN_PORT;
   if (colonCount === 1) {
     const idx = raw.indexOf(':');
     host = raw.slice(0, idx).trim();

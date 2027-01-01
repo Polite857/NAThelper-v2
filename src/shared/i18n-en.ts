@@ -248,6 +248,7 @@ export const EN: Record<string, string> = {
   "无法找到可用的 UDP 本地端口: {0}": "No usable UDP local port found: {0}",
   "无法校验 Python 语法: {0}": "Failed to check Python syntax: {0}",
   "无法解析主机 {0}{1}": "Failed to resolve host {0}{1}",
+  "无法解析主机 {0}（仅查询 A 记录{1}）": "Failed to resolve host {0} (A records only{1})",
   "无法读取脚本: {0}": "Failed to read script: {0}",
   "日志已清空": "Logs cleared",
   "日志已达上限，已自动清空，继续记录新内容": "Log limit reached; auto-cleared to continue recording",
@@ -256,7 +257,9 @@ export const EN: Record<string, string> = {
   "映射当前未运行": "Mapping is not running",
   "映射未运行，无法测试通知": "Mapping is not running; cannot test notification",
   "映射正在停止，请稍后再启动": "Mapping is stopping; please try again shortly",
-  "暂不支持 IPv6 形式的 STUN 地址，请使用 IPv4:端口": "IPv6 STUN addresses are not supported; use IPv4:port",
+  "暂不支持 IPv6 形式的 STUN 地址，请使用 IPv4 或域名:端口": "IPv6 STUN addresses are not supported; use IPv4 or a domain name:port",
+  "不支持 IPv6 地址，仅支持 IPv4 / A 记录: {0}": "IPv6 addresses are not supported; IPv4 / A records only: {0}",
+  "，错误 {0}": ", error {0}",
   "最多只能建立 {0} 个映射": "At most {0} mappings are allowed",
   "服务地址解析失败: {0}": "Service address resolution failed: {0}",
   "服务地址过长（最多 100 个字符）": "Service address too long (max 100 characters)",
@@ -484,7 +487,7 @@ export const EN: Record<string, string> = {
   "ui.html.17": "Global settings",
   "ui.html.18": "STUN server",
   "ui.html.19": "IP:port",
-  "ui.html.20": "Format IP:port · keepalive every 30 s · IPv4 only / hostnames supported",
+  "ui.html.20": "Format hostname or IP:port (port defaults to 3478 when omitted) · keepalive every 30 s · IPv4 / A records only",
   "ui.html.21": "Enable UPnP automatic port mapping",
   "ui.html.22": "Request ports from the router first; 3600 s lease, renewed every 25 minutes",
   "ui.html.23": "External port check",
@@ -584,5 +587,9 @@ export const EN: Record<string, string> = {
   "ui.html.117": "Notification script list",
   "ui.html.118": "Refresh list",
   "ui.html.119": "Test notification now",
-  "ui.html.120": "Use Selected Script"
+  "ui.html.120": "Use Selected Script",
+  "ui.html.121": "Configuration Guide for eMule / BT Applications",
+  "ui.html.122": "\n\nThese applications require the \"service port (the port the application listens on)\" to exactly match the \"external port (the port exposed publicly after NAT hole punching)\"; otherwise they cannot receive inbound connections. Ordinary services such as websites do not have this requirement.\n\nConfiguration steps:\n1. Use \"External Port Check\" to pick any unused port as the local port, and note the detected external port.\n2. Change the application's listening port to that external port.\n3. Create a new mapping in NAThelper: set the service port to the application's newly changed listening port, and set the local port to the port you picked in step 1.\n4. After the mapping is established, confirm that the service port matches the external port; that means the configuration succeeded.\n\nNotes:\nThe UDP mapping timeout on carrier NAT devices is usually short. If too much time passes between the external port check and actually creating the mapping, the carrier may have cleared the entry, so the external port differs from what was expected. Click \"External Port Check\" repeatedly before creating the mapping to refresh the NAT entry until the mapping succeeds.\n\nWhen using the PortSniper module:\nNo local port is needed; enter the desired external port directly. First use \"Allocation Window Probe\" to confirm that the port falls within the carrier's current allocation window; otherwise the specified port cannot be mapped (unless you redial until you get an allocation window that includes that port).",
+  "ui.html.123": "Shown on every startup",
+  "ui.html.124": "Close startup guide"
 };

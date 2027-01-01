@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_STUN_TEXT, FALLBACK_STUN_PORT } from '../../src/shared/constants';
 import { intToIpv4, ipv4ToInt, isLoopbackHost, isPublicIpv4, isValidIpv4, mappingKey, normalizeBackendHost, parseEndpoint, parsePort, parseStunEndpoint, splitMappingKey } from '../../src/shared/validation';
 
 describe('端口、端点与路由键', () => {
@@ -6,9 +7,14 @@ describe('端口、端点与路由键', () => {
     expect(parsePort('1')).toBe(1); expect(parsePort(' 443 ')).toBe(443); expect(parsePort('65535')).toBe(65535);
     for (const bad of ['', '0', '65536', '12x', '-1', '1.5', '+80', null, undefined]) expect(parsePort(bad)).toBeNull();
   });
-  it('解析 STUN 的 IPv4/主机名与默认端口，并拒绝 IPv6', () => {
+  it('解析 STUN 的 IPv4/主机名，省略端口走 3478，显式端口与默认 STUN 域名保持生效', () => {
     expect(parseStunEndpoint('1.2.3.4:1234')).toEqual({ ok: true, value: { host: '1.2.3.4', port: 1234 } });
-    expect(parseStunEndpoint('stun.example.net')).toEqual({ ok: true, value: { host: 'stun.example.net', port: 60887 } });
+    expect(FALLBACK_STUN_PORT).toBe(3478);
+    expect(DEFAULT_STUN_TEXT).toBe('sip.newageos.top:60887');
+    expect(parseStunEndpoint('stun.example.net')).toEqual({ ok: true, value: { host: 'stun.example.net', port: 3478 } });
+    expect(parseStunEndpoint('sip.newageos.top')).toEqual({ ok: true, value: { host: 'sip.newageos.top', port: 3478 } });
+    expect(parseStunEndpoint(DEFAULT_STUN_TEXT)).toEqual({ ok: true, value: { host: 'sip.newageos.top', port: 60887 } });
+    expect(parseStunEndpoint(' 1.2.3.4 : 3478 ')).toEqual({ ok: true, value: { host: '1.2.3.4', port: 3478 } });
     expect(parseStunEndpoint('')).toMatchObject({ ok: false });
     expect(parseStunEndpoint('2001:db8::1')).toMatchObject({ ok: false });
     expect(parseStunEndpoint('1.2.3.4:70000')).toMatchObject({ ok: false });

@@ -18,7 +18,7 @@ const nodeTemplates = {
   x86: process.env.NATHELPER_NODE_TEMPLATE_X86 || path.resolve(root, '..', 'dmodem-ts-installer/out/node-legacy/x86/node-v24.24.0-win-x86/node.exe'),
 };
 const minNodeVersion = '20.12.0';
-const appVersion = '2.0.0';
+const appVersion = '2.0.1';
 
 function run(command, args, cwd = root) {
   // 仅 npm(.cmd) 需要 shell；dotnet 直接执行，避免参数被 shell 拼接注入。
@@ -150,7 +150,7 @@ function main() {
     license: 'GPL-3.0-only',
     embeddedNodeVersion: '24.24.0',
     nodeLegacyTemplates: nodeTemplates,
-    payloadFormat: 'NATHPAK1 + gzip appended to EXE with 12-byte NATHPAK1/<u32 length> footer, extracted to %TEMP%/NAThelper-v2.0.0-<pid>-<rand> and cleaned on exit',
+    payloadFormat: 'NATHPAK1 + gzip appended to EXE with 12-byte NATHPAK1/<u32 length> footer, extracted to %TEMP%/NAThelper-v2.0.1-<pid>-<rand> and cleaned on exit',
     artifacts: results,
   };
   fs.writeFileSync(path.join(outDir, 'build-info.json'), JSON.stringify(info, null, 2) + '\n', 'utf8');

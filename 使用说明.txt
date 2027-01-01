@@ -1,4 +1,4 @@
-NAThelper v2.0.0 使用说明（简体中文）
+NAThelper v2.0.1 使用说明（简体中文）
 =====================================
 
 一、运行（绿色单文件，无需安装）
@@ -17,7 +17,9 @@ NAThelper v2.0.0 使用说明（简体中文）
 - 自动化测试可用环境变量 NATHELPER_LANG=zh-CN|en 或命令行 --lang=zh-CN|en 覆盖。
 
 三、常用操作
-- 网络设置：确认 STUN 服务器（默认 106.55.38.133:60887）与 UPnP 开关；「探测窗口」查看公网出口与端口块。
+0. 启动教程：每次启动都会显示「eMule / BT 类软件配置说明」，含配置步骤、运营商 NAT UDP 映射超时提示与 PortSniper 分配窗口说明；点「关闭」仅关闭本次会话，下次启动仍显示。
+- 默认 STUN 为 sip.newageos.top:60887；省略端口时自动使用 3478；域名仅解析 A 记录。
+- 网络设置：确认 STUN 服务器（默认 sip.newageos.top:60887）与 UPnP 开关；「探测窗口」查看公网出口与端口块。
 - 新建映射：UDP/TCP、本地端口（留空随机）、服务地址/端口、名称、通知脚本、BT 反吸血、PROXY protocol；
   定向打洞勾选「使用 PortSniper 模块」（双重 NAT 建议同时开启 UPnP）。
 - 映射列表：启动 / 停止 / 删除 / 全部停止、连接表、黑名单、状态与流量。
@@ -36,10 +38,10 @@ NAThelper v2.0.0 使用说明（简体中文）
 - 不支持 XP / Vista / 7；未在真实 32 位 Windows 物理机实测 x86 变体。
 
 六、校验值（SHA-256）
-NAThelper-x64.exe          102666264  dd78b6e4fa771925fde62e152cbfdd84c46f7cf30c58ca4265d72f2a9b22dd12
-NAThelper-x86.exe           97740629  49cbb140421194825427ddd4bb9a907cb07c7dfe00bd546ef020732a8e6813cb
-NAThelper-NoNode-x64.exe    66464139  d67f963e71bd825a4ea33100a7ca0c78116a83e9673a849c9a32d4fd29c424f5
-NAThelper-NoNode-x86.exe    60944729  18368ec9fb5d6f65d9f2c18d37ed98c32ac200c8a630d3e0756ba78fa264d661
+NAThelper-x64.exe          102666402  b7c7b577da58ec96e5dd6f2a16d3f9e97c28557611b72fe590999ffe36eca426
+NAThelper-x86.exe           97739796  b67b1252d83b7dc42f7fe035d2900764c24755ac26f9343eb104a85a40c68a02
+NAThelper-NoNode-x64.exe    66468822  05ec13ab8e5b0317ba894d44cf38f3f9761acc401a192d98cb22b0a947e82055
+NAThelper-NoNode-x86.exe    60949412  a46507e39fb75ed3844b2ca68d6673a2f4b231fa20203140b2fc3d899aecac54
 
 七、许可证
 GNU General Public License v3（GPL-3.0-only），详见 LICENSE。

@@ -15,7 +15,7 @@ internal sealed class PortableRuntime : IDisposable
 {
     private static readonly byte[] Magic = Encoding.ASCII.GetBytes("NATHPAK1");
     private const int FooterSize = 12;
-    private const string TempPrefix = "NAThelper-v2.0.0-";
+    private const string TempPrefix = "NAThelper-v2.0.1-";
 
     public string Root { get; }
     public string NodeExe { get; }

@@ -78,7 +78,23 @@ function httpRequest(urlString: string, options: { method?: string; headers?: Re
   });
 }
 
-/** 解析 IGD 设备描述，优先选 WANIPConnection，其次 WANPPPConnection。 */
+/** 从 serviceType 中识别 WAN*Connection 服务，容忍命名空间、版本缺失、大小写与多余空白。
+ * 优先级：WANIPConnection > WANPPPConnection，同类中高版本优先。 */
+function wanConnectionPriority(serviceType: string): number {
+  const normalized = serviceType.replace(/\s+/g, ' ').trim().toLowerCase();
+  const ip = /\bwanipconnection\b/.test(normalized);
+  const ppp = /\bwanpppconnection\b/.test(normalized);
+  if (!ip && !ppp) return -1;
+  const versionMatch = /(?:wan(?:ip|ppp)connection)[^\d]*(\d+)(?:\.(\d+))?/.exec(normalized);
+  const major = versionMatch ? Number(versionMatch[1]) : 0;
+  const minor = versionMatch && versionMatch[2] ? Number(versionMatch[2]) : 0;
+  const versionBonus = major >= 2 ? 0 : major === 1 ? 1 : 2;
+  // 0..2: WANIPConnection (v2, v1, 其他/无版本); 3..5: WANPPPConnection
+  return (ip ? 0 : 3) + versionBonus - (minor > 0 ? 0.1 : 0);
+}
+
+/** 解析 IGD 设备描述，优先选 WANIPConnection，其次 WANPPPConnection。
+ * 兼容 immortalWrt / OpenWrt miniupnpd 等各种合法 serviceType 与命名空间写法。 */
 export function parseIgdDescription(xml: string, descriptionUrl: string): UpnpGateway {
   const friendlyName = findXmlText(xml, 'friendlyName') ?? 'UPnP IGD';
   const urlBase = findXmlText(xml, 'URLBase');
@@ -90,11 +106,7 @@ export function parseIgdDescription(xml: string, descriptionUrl: string): UpnpGa
     const serviceType = findXmlText(block, 'serviceType') ?? '';
     const controlUrl = findXmlText(block, 'controlURL') ?? '';
     if (!controlUrl) continue;
-    let priority = -1;
-    if (/:service:WANIPConnection:2$/i.test(serviceType)) priority = 0;
-    else if (/:service:WANIPConnection:1$/i.test(serviceType)) priority = 1;
-    else if (/:service:WANPPPConnection:2$/i.test(serviceType)) priority = 2;
-    else if (/:service:WANPPPConnection:1$/i.test(serviceType)) priority = 3;
+    const priority = wanConnectionPriority(serviceType);
     if (priority >= 0) candidates.push({ serviceType, controlUrl, priority });
   }
   candidates.sort((a, b) => a.priority - b.priority);
@@ -132,7 +144,8 @@ async function defaultGatewayIPv4(): Promise<string | null> {
   });
 }
 
-export async function discoverSsdpLocation(timeoutMs = 1500): Promise<string> {
+/** 收集窗口内所有 SSDP 响应的 LOCATION（去重），供逐一读取设备描述时挑选真正的网关。 */
+export async function discoverSsdpLocations(timeoutMs = 1500): Promise<string[]> {
   const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   await new Promise<void>((resolve, reject) => {
     const onError = (error: Error) => reject(error);
@@ -146,16 +159,21 @@ export async function discoverSsdpLocation(timeoutMs = 1500): Promise<string> {
     if (localAddress && localAddress !== '127.0.0.1') { socket.setMulticastInterface(localAddress); socket.setMulticastTTL(2); }
   } catch { /* 没有默认路由时仍尝试系统默认组播出口 */ }
   const gateway = await defaultGatewayIPv4();
-  const targets = ['urn:schemas-upnp-org:device:InternetGatewayDevice:1', 'upnp:rootdevice'];
-  return await new Promise<string>((resolve, reject) => {
+  const targets = [
+    'urn:schemas-upnp-org:device:InternetGatewayDevice:1',
+    'urn:schemas-upnp-org:device:WANDevice:1',
+    'upnp:rootdevice',
+  ];
+  return await new Promise<string[]>((resolve, reject) => {
     let settled = false; let sent = 0; let received = 0; let sentUnicast = false;
+    const locations = new Set<string>();
     let timer: NodeJS.Timeout | null = null; let retryTimer: NodeJS.Timeout | null = null;
-    const finish = (error: Error | null, location?: string) => {
+    const finish = (error: Error | null) => {
       if (settled) return; settled = true;
       if (timer) clearTimeout(timer); if (retryTimer) clearTimeout(retryTimer);
       socket.removeAllListeners('message');
       try { socket.close(); } catch { /* ignore */ }
-      if (error) reject(error); else resolve(location!);
+      if (error) reject(error); else resolve([...locations]);
     };
     const sendRequests = (destination = SSDP_ADDRESS) => {
       const hostHeader = destination === SSDP_ADDRESS ? `${SSDP_ADDRESS}:${SSDP_PORT}` : destination;
@@ -170,7 +188,7 @@ export async function discoverSsdpLocation(timeoutMs = 1500): Promise<string> {
     };
     socket.on('message', (msg: Buffer) => {
       received++; const location = ssdpLocation(msg.toString('utf8'));
-      if (location) finish(null, location);
+      if (location) locations.add(location);
     });
     const armTimeout = (ms: number) => {
       timer = setTimeout(() => {
@@ -189,9 +207,18 @@ export async function discoverSsdpLocation(timeoutMs = 1500): Promise<string> {
   });
 }
 
+/** 兼容旧调用方：返回第一个 SSDP LOCATION。 */
+export async function discoverSsdpLocation(timeoutMs = 1500): Promise<string> {
+  const locations = await discoverSsdpLocations(timeoutMs);
+  const first = locations[0];
+  if (!first) throw new Error(uiText("SSDP 未发现 UPnP 网关（发送 {0} 次，收到 {1} 个响应）", { 0: 0, 1: 0 }));
+  return first;
+}
+
 export interface UpnpManagerOptions {
   localAddressProvider?: (destinationIp: string, port: number) => Promise<string>;
   discoverLocation?: () => Promise<string>;
+  discoverLocations?: () => Promise<string[]>;
   now?: () => number;
   discoverTimeoutMs?: number;
   gatewayCacheMs?: number;
@@ -208,6 +235,7 @@ export class UpnpManager {
   private readonly localAddress: (destinationIp: string, port: number) => Promise<string>;
   private readonly discoverTimeoutMs: number;
   private readonly discoverLocation: () => Promise<string>;
+  private readonly discoverLocations: () => Promise<string[]>;
   private readonly gatewayCacheMs: number;
   private readonly failureCacheMs: number;
 
@@ -216,6 +244,9 @@ export class UpnpManager {
     this.localAddress = options.localAddressProvider ?? localAddressForDestination;
     this.discoverTimeoutMs = options.discoverTimeoutMs ?? 3200;
     this.discoverLocation = options.discoverLocation ?? (() => discoverSsdpLocation(this.discoverTimeoutMs));
+    this.discoverLocations = options.discoverLocations ?? (options.discoverLocation
+      ? async () => [await this.discoverLocation()]
+      : () => discoverSsdpLocations(this.discoverTimeoutMs));
     this.gatewayCacheMs = options.gatewayCacheMs ?? GATEWAY_CACHE_MS;
     this.failureCacheMs = options.failureCacheMs ?? GATEWAY_FAIL_CACHE_MS;
   }
@@ -231,12 +262,21 @@ export class UpnpManager {
     if (this.gatewayPromise) return raceAbort(this.gatewayPromise, signal);
     const pending = (async () => {
       try {
-        const location = await this.discoverLocation();
-        const response = await httpRequest(location, { timeoutMs: HTTP_TIMEOUT_MS });
-        if (response.status < 200 || response.status >= 300) throw new Error(uiText("获取设备描述失败（HTTP {0}）", { 0: response.status }));
-        const gateway = parseIgdDescription(response.text, location);
-        this.gateway = gateway; this.gatewayAt = this.now(); this.lastFailure = null; this.lastFailureAt = 0;
-        return gateway;
+        const locations = await this.discoverLocations();
+        let lastError: Error | null = null;
+        // 多设备环境（路由器 + 其他 UPnP 设备）逐一尝试，优先选含 WAN*Connection 的 IGD。
+        for (const location of locations) {
+          try {
+            const response = await httpRequest(location, { timeoutMs: HTTP_TIMEOUT_MS });
+            if (response.status < 200 || response.status >= 300) throw new Error(uiText("获取设备描述失败（HTTP {0}）", { 0: response.status }));
+            const gateway = parseIgdDescription(response.text, location);
+            this.gateway = gateway; this.gatewayAt = this.now(); this.lastFailure = null; this.lastFailureAt = 0;
+            return gateway;
+          } catch (error) {
+            lastError = error instanceof Error ? error : new Error(String(error));
+          }
+        }
+        throw lastError ?? new Error(uiText("SSDP 未发现 UPnP 网关（发送 {0} 次，收到 {1} 个响应）", { 0: 0, 1: 0 }));
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         this.lastFailure = message; this.lastFailureAt = this.now();
